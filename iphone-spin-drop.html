@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Blocks every network request: this page is fully offline. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>Spin &amp; Drop</title>
+<style>
+:root{--g1:#ffe3c2;--g2:#ffc2d4;--g3:#c9c4ff;--ink:#3a1d4d;--accent:#d42a6b;--deep:#971646}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100dvh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(165deg,var(--g1),var(--g2) 55%,var(--g3));touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit;border:0}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2dvh,18px);padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));text-align:center;opacity:0;visibility:hidden;transform:translateY(24px) scale(.97);transition:opacity .45s,transform .45s cubic-bezier(.2,.9,.3,1.2),visibility .45s}
+.scr.on{opacity:1;visibility:visible;transform:none}
+.pill{padding:6px 14px;border-radius:99px;background:#fff;color:var(--accent);font-size:14px;font-weight:700;box-shadow:0 4px 14px #0002}
+h1{font-size:clamp(38px,12.5vw,60px);line-height:.95;font-weight:900;letter-spacing:-.04em}
+.sub{font-size:16px;font-weight:500;min-height:1.4em}
+#who{width:min(100%,290px);padding:11px 16px;border-radius:14px;background:#ffffffb8;font-size:16px;text-align:center;user-select:text;-webkit-user-select:text}
+#who::placeholder{color:var(--ink);opacity:.65}
+.stage{position:relative;flex:0 1 auto;display:grid;place-items:center;width:100%}
+.btn{padding:15px 38px;border-radius:18px;background:var(--accent);color:#fff;font-size:18px;font-weight:800;box-shadow:0 6px 0 var(--deep),0 14px 26px #0003;transition:transform .1s,box-shadow .1s,opacity .2s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--deep),0 4px 10px #0003}
+.btn:disabled{opacity:.55}
+.phone{display:block;width:100%;height:100%;object-fit:contain}
+.big{font-size:clamp(28px,8.6vw,42px);line-height:1.05;font-weight:900;letter-spacing:-.03em;text-wrap:balance;max-width:460px}
+#addr{width:min(100%,320px);padding:12px 16px;border-radius:14px;background:#ffffffb8;font-size:16px;text-align:center;user-select:text;-webkit-user-select:text}
+#addr::placeholder{color:var(--ink);opacity:.6}
+.hint{font-size:14px;opacity:.72}
+#map{position:relative;width:min(88vw,320px);aspect-ratio:4/3;border-radius:20px;overflow:hidden;box-shadow:0 10px 26px #0002;cursor:crosshair}
+#map svg{display:block;width:100%;height:100%}
+#mappin{position:absolute;font-size:30px;line-height:1;transform:translate(-50%,-92%);filter:drop-shadow(0 3px 3px #0004);animation:drop .35s cubic-bezier(.2,1.8,.4,1)}
+@keyframes drop{from{transform:translate(-50%,-240%)}}
+#ship{justify-content:space-between;padding-top:max(5dvh,env(safe-area-inset-top));padding-bottom:22dvh;overflow:hidden}
+.label{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;width:min(100%,320px);padding:18px 20px;border-radius:20px;border:2px dashed var(--accent);background:#ffffffd9;text-align:left;font-size:18px}
+.label dt{font-weight:500}.label dd{font-weight:800;overflow-wrap:anywhere}
+.road{width:100vw;flex:none;display:grid;justify-items:center}
+.van{position:relative;width:min(80vw,40dvh,330px);aspect-ratio:2}
+.van svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#cargo{position:absolute;left:8%;top:17%;width:23%;height:60%;transform:rotate(-13deg)}
+#ship.on .van{animation:drive 1.8s cubic-bezier(.2,.8,.3,1) backwards,bump .32s 1.8s infinite alternate ease-in-out}
+@keyframes drive{from{transform:translateX(-115vw)}}
+@keyframes bump{to{transform:translateY(-3px)}}
+.tire{transform-box:fill-box;transform-origin:center}
+#ship.on .tire{animation:roll .6s linear infinite}
+@keyframes roll{to{transform:rotate(360deg)}}
+.lane{width:100vw;height:5px;margin-top:2px;overflow:hidden}
+.lane i{display:block;width:calc(100% + 60px);height:100%;background:repeating-linear-gradient(90deg,var(--ink) 0 34px,#0000 34px 60px);opacity:.45}
+#ship.on .lane i{animation:lane .35s linear infinite}
+@keyframes lane{to{transform:translateX(-60px)}}
+#prank h1{font-size:clamp(46px,16vw,80px)}
+#prank.on h1{animation:laugh .5s 4 alternate ease-in-out}
+@keyframes laugh{from{transform:rotate(-4deg) scale(.96)}to{transform:rotate(4deg) scale(1.06)}}
+#prank .face{font-size:84px;line-height:1}
+#prankName{font-size:22px;font-weight:800;overflow-wrap:anywhere;max-width:100%}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.wheelbox{position:relative;width:min(84vw,46dvh,380px);aspect-ratio:1;margin-top:12px}
+#wheel{position:absolute;inset:0;border-radius:50%;border:9px solid #fff;box-shadow:0 16px 36px #0003,inset 0 0 0 3px #0001;will-change:transform;background:conic-gradient(from -22.5deg,#ffd43b 0 45deg,#ff8fb1 0 90deg,#a5d8ff 0 135deg,#ffb27a 0 180deg,#c3b5ff 0 225deg,#8ce9c0 0 270deg,#ff9f9f 0 315deg,#9be4f2 0)}
+#wheel span{position:absolute;left:50%;top:50%;width:47%;padding-right:26px;text-align:right;font-size:clamp(11px,3.4vw,15px);font-weight:800;line-height:1.05;transform-origin:0 0;white-space:nowrap}
+#pin{position:absolute;left:50%;top:-14px;width:30px;height:42px;margin-left:-15px;z-index:2;background:var(--accent);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 15%}
+#hub{position:absolute;inset:38%;border-radius:50%;padding:0;z-index:2;background:#fff;color:var(--accent);font-size:clamp(16px,5vw,21px);font-weight:900;box-shadow:0 6px 16px #0003;transition:transform .12s}
+#hub:active{transform:scale(.92)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<section class="scr on" id="play">
+  <span class="pill">4 prizes left</span>
+  <h1>GIZMO DROP</h1>
+  <p class="sub" id="msg" aria-live="polite"></p>
+  <input id="who" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Name or @handle (optional)" aria-label="Name or handle, optional">
+  <div class="stage"><div class="wheelbox">
+    <div id="pin"></div><div id="wheel"></div><button id="hub">SPIN</button>
+  </div></div>
+</section>
+
+<section class="scr" id="dest" inert>
+  <h2 class="big">Where should we deliver it?</h2>
+  <input id="addr" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Type your address" aria-label="Your address">
+  <p class="hint">…or tap the map to drop a pin 📍</p>
+  <div id="map" role="button" tabindex="0" aria-label="Pretend map — tap to drop a pin">
+    <svg viewBox="0 0 200 150" aria-hidden="true">
+      <rect width="200" height="150" fill="#d4edc4"/>
+      <rect y="62" width="200" height="22" fill="#e9ecef"/>
+      <rect x="88" width="20" height="150" fill="#e9ecef"/>
+      <path d="M0 18q55 16 104 2t96 10v16q-52-12-100 4T0 34z" fill="#9bd7f0"/>
+      <g fill="#7ac77a"><circle cx="24" cy="40" r="8"/><circle cx="40" cy="30" r="6"/><circle cx="170" cy="118" r="9"/><circle cx="184" cy="108" r="6"/></g>
+      <g fill="#f6a5bb"><rect x="14" y="96" width="26" height="30" rx="3"/><rect x="48" y="100" width="22" height="26" rx="3"/></g>
+      <g fill="#ffd27a"><rect x="120" y="94" width="26" height="32" rx="3"/><rect x="152" y="12" width="26" height="26" rx="3"/></g>
+      <g fill="#b9a7f0"><rect x="118" y="44" width="30" height="14" rx="3"/><rect x="18" y="12" width="26" height="18" rx="3"/></g>
+      <text x="100" y="142" text-anchor="middle" font-size="11" font-weight="900" fill="#5c8a4a" opacity=".8">PRIZEVILLE</text>
+    </svg>
+    <span id="mappin" hidden>📍</span>
+  </div>
+  <button class="btn" id="save" disabled>Save</button>
+</section>
+
+<section class="scr" id="ship" inert>
+  <h2 class="big">Awesome! Your iPhone is heading to you!</h2>
+  <dl class="label"><dt>For:</dt><dd id="toName"></dd><dt>To:</dt><dd id="toPlace"></dd></dl>
+  <div class="road"><div class="van">
+    <div id="cargo"></div>
+    <svg viewBox="0 0 300 150" aria-label="Delivery van with a phone in the open back">
+      <path d="M72 24 26 8" stroke="var(--deep)" stroke-width="8" stroke-linecap="round"/>
+      <path d="M70 20H206V122H52V112H70Z" fill="#fff"/>
+      <path d="M70 20H82V112H70Z" fill="#2b2f3a"/>
+      <path d="M206 42H246Q254 42 259 50L276 78Q286 81 286 92V122H206Z" fill="var(--accent)"/>
+      <path d="M220 53H243Q248 53 251 58L262 78H220Z" fill="#cfefff"/>
+      <path d="M52 112H286V124H52Z" fill="var(--deep)"/>
+      <rect x="277" y="92" width="9" height="11" rx="3" fill="#ffe066"/>
+      <text x="144" y="78" text-anchor="middle" font-size="22" font-weight="900" fill="var(--accent)">DELIVERY</text>
+      <g class="tire"><circle cx="108" cy="124" r="19" fill="#2b2f3a"/><circle cx="108" cy="124" r="8" fill="#dee2e6"/><path d="M108 109v30M93 124h30" stroke="#868e96" stroke-width="3"/></g>
+      <g class="tire"><circle cx="246" cy="124" r="19" fill="#2b2f3a"/><circle cx="246" cy="124" r="8" fill="#dee2e6"/><path d="M246 109v30M231 124h30" stroke="#868e96" stroke-width="3"/></g>
+    </svg>
+  </div><div class="lane"><i></i></div></div>
+</section>
+
+<section class="scr" id="prank" inert>
+  <div class="face">😂</div>
+  <h1>HAHA it was a prank!</h1>
+  <p id="prankName"></p>
+  <p class="sub">There is no iPhone. Nothing was sent or saved.</p>
+  <button class="btn" id="reset">Reset</button>
+</section>
+<canvas id="fx"></canvas>
+
+<script>
+const PRANK_DELAY_MS = 8000;   // counted from the delivery screen
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const buzz = ms => navigator.vibrate && navigator.vibrate(ms);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PHONE = '<svg class="phone" viewBox="0 0 60 100" aria-hidden="true"><rect x="3" y="2" width="54" height="96" rx="12" fill="#30343f"/><rect x="7" y="6" width="46" height="88" rx="8" fill="#8fd3ff"/><path d="M7 62Q30 40 53 66V86a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8Z" fill="#7c6cff"/><path d="M7 78Q28 62 53 84v2a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8Z" fill="#ff8fb8"/><circle cx="38" cy="28" r="7" fill="#fff3b0"/></svg>';
+
+/* ---------- confetti ---------- */
+const cv = $('fx'), cx = cv.getContext('2d');
+const COLORS = ['#ff5d8f','#ffc93c','#4cc9f0','#7c6cff','#3ddc97','#ff8c42'];
+let bits = [], running = false, last = 0;
+function fit(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d,0,0,d,0,0);
+}
+addEventListener('resize', fit); fit();
+function burst(x, y, n, power = 11){
+  if (calm) n = Math.ceil(n / 5);
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, v = power * (.3 + Math.random() * .7);
+    bits.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - power*.5, r:Math.random()*6, vr:(Math.random()-.5)*.3, s:5+Math.random()*7, c:COLORS[i % 6]});
+  }
+  if (!running){ running = true; last = performance.now(); requestAnimationFrame(draw); }
+}
+function draw(t){
+  const k = Math.min((t - last) / 16.67, 3); last = t;
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  bits = bits.filter(b => b.y < innerHeight + 20);
+  for (const b of bits){
+    b.vx *= Math.pow(.985, k); b.vy = Math.min(b.vy + .28*k, 6);
+    b.x += b.vx*k; b.y += b.vy*k; b.r += b.vr*k;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.scale(1, Math.cos(b.r*2));
+    cx.fillStyle = b.c; cx.fillRect(-b.s/2, -b.s/3, b.s, b.s*.66); cx.restore();
+  }
+  running = bits.length > 0;
+  if (running) requestAnimationFrame(draw);
+}
+function burstAt(el, n, power){
+  const r = el.getBoundingClientRect();
+  burst(r.left + r.width/2, r.top + r.height/2, n, power);
+}
+
+/* ---------- shared flow ---------- */
+let deadline = 0, timer = 0;
+const prizeImg = '';   // optional: drop your OWN photo file next to this HTML (e.g. 'phone.png') and put its name here; empty = drawn phone
+const prizeHTML = prizeImg ? `<img class="phone" src="${prizeImg}" alt="your prize">` : PHONE;
+$('cargo').innerHTML = prizeHTML;
+
+/* Address is typed OR a pin on a drawn, pretend map. It is never stored or sent:
+   it only fills the delivery text below, and the prank reveals itself right after. */
+const addr = $('addr'), gmap = $('map'), mapPin = $('mappin'), saveBtn = $('save');
+let pinned = false;
+const toValue = () => addr.value.trim() || (pinned ? '📍 the pin on the map' : '');
+function refreshSave(){ saveBtn.disabled = !toValue(); }
+function resetDest(){ addr.value = ''; pinned = false; mapPin.hidden = true; refreshSave(); }
+addr.addEventListener('input', refreshSave);
+function dropPin(xp, yp){
+  mapPin.hidden = false;
+  mapPin.style.left = xp + '%'; mapPin.style.top = yp + '%';
+  pinned = true; buzz(12); refreshSave();
+}
+gmap.addEventListener('click', e => {
+  const r = gmap.getBoundingClientRect();
+  dropPin((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
+});
+gmap.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); dropPin(50, 48); }
+});
+saveBtn.addEventListener('click', () => {
+  if (saveBtn.disabled || deadline) return;
+  $('toName').textContent = $('who').value.trim() || 'You';
+  $('toPlace').textContent = toValue();
+  show('ship');
+  deadline = Date.now() + PRANK_DELAY_MS;
+  timer = setTimeout(checkTimer, PRANK_DELAY_MS);
+});
+function show(id){
+  for (const s of document.querySelectorAll('.scr')){
+    s.classList.toggle('on', s.id === id); s.inert = s.id !== id;
+  }
+}
+async function win(el){
+  buzz([40, 40, 80]); burstAt(el, 130, 14);
+  $('msg').textContent = 'You got the iPhone 17 Pro!';
+  await wait(2000);
+  show('dest');
+}
+function checkTimer(){
+  if (!deadline || Date.now() < deadline - 50) return;
+  deadline = 0; clearTimeout(timer);
+  const name = $('who').value.trim();
+  $('prankName').textContent = name ? 'Got you, ' + name + '!' : 'Got you!';
+  show('prank'); buzz([60, 40, 60, 40, 120]);
+  for (let i = 0; i < 5; i++)
+    setTimeout(() => burst(innerWidth * (.15 + Math.random()*.7), innerHeight * .25, 70, 12), i * 350);
+}
+/* Phones pause timers when locked, so check again on return. */
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkTimer(); });
+$('who').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('reset').addEventListener('click', () => { $('who').value = ''; resetDest(); setup(); show('play'); });
+
+/* ---------- game ---------- */
+const LABELS = ['iPhone<br>17 Pro','High five','Try again','Nope','Not yet','So close','Spin again','Nice try'];
+const SEG = 360 / LABELS.length;
+const wheel = $('wheel'), pin = $('pin'), hub = $('hub');
+wheel.innerHTML = LABELS.map((l, i) => `<span style="transform:rotate(${i*SEG-90}deg) translateY(-50%)">${l}</span>`).join('');
+let angle = 0, spins = 0;
+function setup(){
+  spins = 0; angle = 0; hub.disabled = false;
+  wheel.style.transform = pin.style.transform = '';
+  $('msg').textContent = 'You get 2 spins';
+}
+function spinTo(index, ms){
+  return new Promise(done => {
+    const from = angle, jitter = (Math.random() - .5) * SEG * .55;
+    const to = (Math.floor(from / 360) + 7) * 360 - index * SEG + jitter;
+    const t0 = performance.now();
+    let peg = Math.floor((from + SEG/2) / SEG), kick = 0, prev = t0;
+    requestAnimationFrame(function step(t){
+      const p = Math.min(Math.max((t - t0) / ms, 0), 1);
+      angle = from + (to - from) * (1 - Math.pow(1 - p, 4));
+      wheel.style.transform = `rotate(${angle}deg)`;
+      const now = Math.floor((angle + SEG/2) / SEG);
+      if (now !== peg){ peg = now; kick = -26; buzz(6); }      // pointer tick
+      kick *= Math.pow(.84, Math.max(t - prev, 0) / 16.67); prev = t;
+      pin.style.transform = `rotate(${kick}deg)`;
+      p < 1 ? requestAnimationFrame(step) : done();
+    });
+  });
+}
+hub.addEventListener('click', async () => {
+  if (hub.disabled) return;
+  hub.disabled = true; spins++;
+  $('msg').textContent = 'Spinning…';
+  await spinTo(spins === 1 ? 6 : 0, spins === 1 ? 3600 : 5000);   // 2nd spin always wins
+  if (spins === 1){ $('msg').textContent = 'Spin again! 1 spin left'; hub.disabled = false; }
+  else win(wheel);
+});
+setup();
+</script>
+</body>
+</html>
